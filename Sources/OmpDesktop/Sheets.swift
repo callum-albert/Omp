@@ -4,6 +4,7 @@ import OmpCore
 
 struct PreferencesView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject private var updater = AppUpdater.shared
     @ViewState private var values: DesktopPreferences
     @ViewState private var tab = "appearance"
     init(model: AppModel) { self.model = model; _values = ViewState(initialValue: model.preferences) }
@@ -150,6 +151,11 @@ struct PreferencesView: View {
                                 LabeledContent("配置目录") { Text(env.agentDirectory).font(.caption.monospaced()).textSelection(.enabled) }
                             }
                         }
+                        Section("软件更新") {
+                            LabeledContent("当前版本", value: updater.currentVersion)
+                            updateStatus
+                            Text("通过 GitHub Releases 检查并安装新版本。").font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                 }.formStyle(.grouped).scrollContentBackground(.hidden).background(Color(nsColor: .textBackgroundColor))
                 }
@@ -170,6 +176,56 @@ struct PreferencesView: View {
         .task { await model.refreshDisplaySettings() }
         .task(id: tab) { if tab == "inventory" { await model.loadInventory() }; if tab == "archive" { await model.refreshSessions(); await model.loadEmptySessions() } }
     }
+    @ViewBuilder private var updateStatus: some View {
+        switch updater.state {
+        case .idle:
+            HStack {
+                Text("尚未检查更新。").foregroundStyle(.secondary)
+                Spacer()
+                Button("检查更新") { updater.checkForUpdates(userInitiated: true) }
+            }
+        case .checking:
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("正在检查更新…").foregroundStyle(.secondary)
+            }
+        case .upToDate(let version):
+            HStack {
+                Text("Omp \(version) 已是最新版本。").foregroundStyle(.secondary)
+                Spacer()
+                Button("再次检查") { updater.checkForUpdates(userInitiated: true) }
+            }
+        case .available(let release):
+            VStack(alignment: .leading, spacing: 8) {
+                Text("发现新版本 \(release.tagName)")
+                HStack {
+                    Button("立即更新到 \(release.tagName)") { updater.installUpdate(release) }
+                    Button("在 GitHub 查看") { NSWorkspace.shared.open(release.htmlURL) }
+                }
+            }
+        case .downloading(let release, let progress):
+            VStack(alignment: .leading, spacing: 8) {
+                if let progress = progress { ProgressView(value: progress, total: 1) } else { ProgressView() }
+                Text("正在下载 \(release.tagName)…").foregroundStyle(.secondary)
+            }
+        case .installing(let release):
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("正在安装 \(release.tagName)…").foregroundStyle(.secondary)
+            }
+        case .readyToRestart(let release):
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(release.tagName) 已安装，重启后生效。")
+                Button("立即重启") { updater.restartToApplyUpdate() }
+            }
+        case .failed(let message):
+            VStack(alignment: .leading, spacing: 8) {
+                Text(message).foregroundStyle(.orange)
+                Button("重试") { updater.checkForUpdates(userInitiated: true) }
+            }
+        }
+    }
+
     private func inventoryRow(_ item: JSON) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(item["name"].string ?? item["package"].string ?? item.string ?? "扩展").font(.system(size: 13, weight: .medium))

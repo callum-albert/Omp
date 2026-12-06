@@ -11,6 +11,7 @@ struct CoreChecks {
         checks.testTranscriptHidesContextOnlyMessages()
         checks.testCommandRankingAndCompletionBoundary()
         checks.testApprovalDefaultsToThisCall()
+        try checks.testUpdateVersionAndReleaseParsing()
         try await checks.testReadOnlySessionDiscoveryHandlesTitleSlotAndProjectBoundary()
         try await checks.testTailPreviewAndFastJSON()
         try await checks.testOfficialCLIAndIsolatedDefaults()
@@ -38,6 +39,46 @@ struct CoreChecks {
         let ordinary: JSON = .object(["options": .array([.string("A"), .string("B")]), "initialIndex": .number(1)])
         expectEqual(DialogChoice.defaultIndex(ordinary), 1)
         expectEqual(DialogChoice.defaultIndex(.object(["options": .array([])])), 0)
+    }
+
+    func testUpdateVersionAndReleaseParsing() throws {
+        expectTrue(SemanticVersion("0.3.5")! < SemanticVersion("v0.3.6")!)
+        expectEqual(SemanticVersion("0.3.5"), SemanticVersion("v0.3.5"))
+        expectTrue(SemanticVersion("0.3.10")! > SemanticVersion("0.3.9")!)
+        expectTrue(SemanticVersion("0.4.0")! > SemanticVersion("0.3.9")!)
+        expectEqual(SemanticVersion("v0.3.5-beta.1"), SemanticVersion("0.3.5"))
+        expectEqual(SemanticVersion("1.2"), SemanticVersion("1.2.0"))
+
+        let payload = """
+        {
+          "tag_name": "v0.3.6",
+          "name": "Omp 0.3.6",
+          "body": "Fixes and improvements.",
+          "html_url": "https://github.com/callum-albert/Omp/releases/tag/v0.3.6",
+          "draft": false,
+          "prerelease": false,
+          "assets": [
+            {"name": "Omp-0.3.6-macos-arm64.dmg", "browser_download_url": "https://github.com/callum-albert/Omp/releases/download/v0.3.6/Omp-0.3.6-macos-arm64.dmg", "size": 12345678},
+            {"name": "Omp-0.3.6-macos-arm64.zip", "browser_download_url": "https://github.com/callum-albert/Omp/releases/download/v0.3.6/Omp-0.3.6-macos-arm64.zip", "size": 8765432}
+          ]
+        }
+        """
+        let release = try UpdateFeed.parseLatestRelease(data: Data(payload.utf8))
+        expectEqual(release.tagName, "v0.3.6")
+        expectEqual(release.version, SemanticVersion("0.3.6")!)
+        expectEqual(release.name, "Omp 0.3.6")
+        expectEqual(release.body, "Fixes and improvements.")
+        expectEqual(release.htmlURL.absoluteString, "https://github.com/callum-albert/Omp/releases/tag/v0.3.6")
+        expectEqual(release.assets.count, 2)
+        expectEqual(UpdateFeed.preferredAsset(from: release)?.name, "Omp-0.3.6-macos-arm64.dmg")
+        let zipOnly = GitHubRelease(tagName: release.tagName, version: release.version, name: release.name, body: release.body, htmlURL: release.htmlURL, assets: [release.assets[1]])
+        expectEqual(UpdateFeed.preferredAsset(from: zipOnly)?.name, "Omp-0.3.6-macos-arm64.zip")
+        expectTrue(UpdateFeed.isUpdateAvailable(currentVersion: "0.3.5", latest: release))
+        expectFalse(UpdateFeed.isUpdateAvailable(currentVersion: "v0.3.6", latest: release))
+
+        expectThrows(try UpdateFeed.parseLatestRelease(data: Data("{}".utf8)))
+        expectThrows(try UpdateFeed.parseLatestRelease(data: Data(#"{"tag_name":"nightly","html_url":"https://example.com"}"#.utf8)))
+        expectThrows(try UpdateFeed.parseLatestRelease(data: Data(#"{"tag_name":"v0.4.0"}"#.utf8)))
     }
 
     func testCommandRankingAndCompletionBoundary() {

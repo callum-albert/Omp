@@ -94,6 +94,7 @@ struct OmpApp: CefSwiftApp {
                 Button("恢复会话文件…", action: model.importSessionFile).disabled(model.isConnecting)
             }
             CommandGroup(replacing: .appSettings) { Button("设置…") { model.showingSettings = true }.keyboardShortcut(",") }
+            CommandGroup(after: .appInfo) { Button("检查更新…") { AppUpdater.shared.checkForUpdates(userInitiated: true) } }
             CommandGroup(after: .textEditing) {
                 if ProcessInfo.processInfo.arguments.contains("--ui-audit") {
                     Button("保存界面检查截图") { Task { try? await DesktopChecks.captureAudit() } }.keyboardShortcut("s", modifiers: [.command, .shift])

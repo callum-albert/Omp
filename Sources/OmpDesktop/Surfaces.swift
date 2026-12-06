@@ -20,9 +20,10 @@ private struct SidebarBackdrop: NSViewRepresentable {
         apply(to: view)
     }
     private func apply(to view: NSVisualEffectView) {
-        // Match DeepSeek Harness BrowserWindow parameters verbatim:
-        // `vibrancy: "sidebar"` + `.behindWindow` + `visualEffectState: "active"`.
-        if view.material != .sidebar { view.material = .sidebar }
+        // `.hudWindow` gives the crisp ~30pt Gaussian blur DeepSeek Harness and
+        // System Settings use. `.sidebar` (macOS 26/27, SDK 27.2) paints an
+        // ~84% opaque gray veil over the blur, which flattens the panel.
+        if view.material != .hudWindow { view.material = .hudWindow }
         if view.blendingMode != .behindWindow { view.blendingMode = .behindWindow }
         if view.state != .active { view.state = .active }
         if view.isEmphasized { view.isEmphasized = false }
@@ -36,8 +37,8 @@ struct SidebarMaterial: View {
     var body: some View {
         let isDark = colorScheme == .dark
         let tint = isDark
-            ? Color(red: 27 / 255, green: 27 / 255, blue: 28 / 255).opacity(reduceTransparency ? 0.90 : 0.50)
-            : Color(red: 245 / 255, green: 247 / 255, blue: 250 / 255).opacity(reduceTransparency ? 0.90 : 0.40)
+            ? Color(red: 27 / 255, green: 27 / 255, blue: 28 / 255).opacity(reduceTransparency ? 0.90 : 0.26)
+            : Color(red: 245 / 255, green: 247 / 255, blue: 250 / 255).opacity(reduceTransparency ? 0.90 : 0.20)
         let topWash = Color(red: 122 / 255, green: 155 / 255, blue: 240 / 255).opacity(isDark ? 0.08 : 0.10)
         let bottomWash = Color(red: 143 / 255, green: 137 / 255, blue: 184 / 255).opacity(isDark ? 0.07 : 0.09)
         ZStack {
