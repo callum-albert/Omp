@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Omp 阅读区</title>
+  <style>:root{color-scheme:light dark}html{background:#fff}@media (prefers-color-scheme:dark){html{background:#151517}}</style>
+  <link rel="stylesheet" href="reader.css?v=9">
+  <script defer src="vendor/marked.js"></script>
+  <script defer src="vendor/purify.js"></script>
+  <script defer src="highlight-client.js?v=1"></script>
+  <script defer src="math-config.js"></script>
+  <script defer src="vendor/mathjax.js"></script>
+  <script defer src="reader.js?v=9"></script>
+</head>
+<body>
+  <main id="viewport" aria-label="会话内容" tabindex="0">
+    <div id="column">
+      <button id="older" hidden>显示更早的消息</button>
+      <section id="messages" aria-label="消息列表"></section>
+      <div id="thinking" hidden><span class="thinking-spin" aria-hidden="true"></span><span>正在思考…</span></div>
+      <section id="empty">
+        <div class="mark" aria-hidden="true">o<span>m</span>p<span class="dot">.</span></div>
+        <h1>让思路自由展开</h1>
+        <p>选择一个项目，继续你的探索。</p>
+        <div class="welcome-tags"><span>本机 Omp</span><span>原有配置与会话</span><span>清晰的公式与代码</span></div>
+      </section>
+      <div id="end" aria-hidden="true"></div>
+    </div>
+  </main>
+  <button id="jump" hidden aria-label="回到最新消息" title="回到最新消息">↓</button>
+  <section id="form-panel" hidden aria-label="Omp 提问">
+    <header><div><span class="eyebrow">OMP · 等待你的回答</span><h2 id="form-title">请回答</h2></div><button id="form-cancel" class="quiet">取消</button></header>
+    <iframe id="form-frame" title="Omp 提问表单" sandbox="allow-same-origin"></iframe>
+    <footer><span id="form-error" role="alert"></span><button id="form-submit" class="primary">提交回答 ↵</button></footer>
+  </section>
+</body>
+</html>

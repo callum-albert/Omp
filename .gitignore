@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+build/
+dist/
+.cef/
+.DS_Store
+.project-memory/
+.agents/
+handoff-assets/

@@ -1,0 +1,36 @@
+Omp Desktop uses the following open-source components:
+
+CefSwift (MIT), pinned to c523c0266b6a631c1f7b56c82104293ea72addff
+https://github.com/Rajaniraiyn/CefSwift
+See vendor/CefSwift-LICENSE.
+
+Chromium Embedded Framework / Chromium 158.0.8127.89
+https://github.com/chromiumembedded/cef
+See vendor/CEF-LICENSE and the bundled Chromium framework's credits.
+
+Marked 15.0.12 (MIT)
+https://github.com/markedjs/marked
+See vendor/marked-LICENSE.
+
+DOMPurify 3.3.1 (Apache-2.0 OR MPL-2.0)
+https://github.com/cure53/DOMPurify
+See vendor/DOMPurify-LICENSE.
+
+MathJax 3.2.2 (Apache-2.0)
+https://github.com/mathjax/MathJax
+See vendor/MathJax-LICENSE. The offline SVG output includes math glyph paths.
+
+highlight.js 11.11.1 (BSD-3-Clause)
+https://github.com/highlightjs/highlight.js
+See vendor/highlight-LICENSE.
+
+Lucide (ISC), braces glyph used in the Omp application icon
+https://lucide.dev
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+DeepSeek Harness inspired the layout. No DeepSeek or Claude application code,
+logos, proprietary UI assets, or account integrations are included.
+
+Omp itself is not bundled. The application invokes the user's existing binary.
